@@ -98,6 +98,7 @@ boardElement.addEventListener("contextmenu", (e) => {
   const tile = e.target as HTMLDivElement;
   if (tile.classList.contains("tile")) {
     if (tile.dataset.status === "hidden") {
+      if (flaggedCount >= numberOfMines) return;
       tile.dataset.status = "flagged";
       flaggedCount++;
       updateMinesLeft(numberOfMines - flaggedCount);
@@ -118,7 +119,6 @@ boardElement.addEventListener("click", (e) => {
       return;
     }
     if (tile.dataset.mine === "true") {
-      tile.dataset.status = "mine";
       revealAllMines();
       updateGameStatus("lose");
     } else {
@@ -131,13 +131,8 @@ boardElement.addEventListener("click", (e) => {
 });
 
 function revealTile(tile: HTMLDivElement): void {
-  const rowValue = tile.dataset.row;
-  const colValue = tile.dataset.col;
-
-  if (typeof rowValue !== "string" || typeof colValue !== "string") return;
-
-  const row = parseInt(rowValue);
-  const col = parseInt(colValue);
+  const row = Number(tile.dataset.row);
+  const col = Number(tile.dataset.col);
 
   if (tile.dataset.status !== "hidden" || tile.dataset.mine === "true") {
     return;
@@ -164,16 +159,9 @@ function getAdjacentTiles(row: number, col: number) {
   for (let i = row - 1; i <= row + 1; i++) {
     for (let j = col - 1; j <= col + 1; j++) {
       if (i >= 0 && i < boardSize && j >= 0 && j < boardSize) {
-        const adjTile = tiles.find((t) => {
-          const rowValue = t.dataset.row;
-          const colValue = t.dataset.col;
-
-          if (typeof rowValue === "string" && typeof colValue === "string") {
-            return parseInt(rowValue) === i && parseInt(colValue) === j;
-          }
-
-          return false;
-        });
+        const adjTile = tiles.find(
+          (t) => Number(t.dataset.row) === i && Number(t.dataset.col) === j
+        );
         if (adjTile && !(i === row && j === col)) {
           adjacentTiles.push(adjTile);
         }
@@ -255,11 +243,16 @@ function handleSelectorClick(
   return (e: MouseEvent) => {
     const target = e.target as HTMLElement;
     if (!target.matches(`[${dataAttr}]`)) return;
+    // Keyboard activation bypasses the CSS pointer-events guard, so re-selecting
+    // the current option must be ignored here or it would reset the game.
+    if (target.classList.contains("active")) return;
 
     document.querySelectorAll(`${containerSelector} [${dataAttr}]`).forEach((btn) => {
       btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
     });
     target.classList.add("active");
+    target.setAttribute("aria-pressed", "true");
 
     onSelect(target);
     numberOfMines = calcMines();
@@ -281,6 +274,4 @@ difficultySelector.addEventListener(
   })
 );
 
-createBoard();
-placeMines();
-updateMinesLeft(numberOfMines);
+resetGame();
