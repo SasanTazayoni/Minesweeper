@@ -1,202 +1,147 @@
-type BoardSize = "small" | "medium" | "large";
-type Difficulty = "easy" | "medium" | "hard";
+import {
+  createBoard,
+  minesRemaining,
+  reveal,
+  toggleFlag,
+  type Board,
+  type Cell,
+  type GameOutcome,
+} from "./board.ts";
 
-const boardSizeOptions: Record<BoardSize, number> = {
+const BOARD_SIZES = ["small", "medium", "large"] as const;
+const DIFFICULTIES = ["easy", "medium", "hard"] as const;
+
+type BoardSize = (typeof BOARD_SIZES)[number];
+type Difficulty = (typeof DIFFICULTIES)[number];
+type TileStatus = "hidden" | "flagged" | "number" | "mine";
+
+const TILES_PER_SIDE: Record<BoardSize, number> = {
   small: 9,
   medium: 12,
   large: 15,
 };
 
-const difficultyOptions: Record<Difficulty, number> = {
+const MINE_DENSITY: Record<Difficulty, number> = {
   easy: 0.15,
   medium: 0.18,
   hard: 0.21,
 };
 
-let boardSize: number = boardSizeOptions.medium;
-let currentDifficulty: Difficulty = "easy";
+const GAME_OVER_MESSAGE: Record<Exclude<GameOutcome, "playing">, string> = {
+  won: "You Win!",
+  lost: "You Lose!",
+};
 
-function calcMines(): number {
-  return Math.floor(boardSize * boardSize * difficultyOptions[currentDifficulty]);
+const GAME_OVER_MODAL_DELAY_MS = 1500;
+
+function isBoardSize(value: string | undefined): value is BoardSize {
+  return BOARD_SIZES.some((size) => size === value);
 }
 
-let numberOfMines: number = calcMines();
-const boardElement = document.querySelector<HTMLDivElement>(".board")!;
-const minesLeft = document.querySelector<HTMLDivElement>(".subtext")!;
-const infoIcon = document.querySelector<HTMLButtonElement>("#infoIcon")!;
-const infoModal = document.querySelector<HTMLDialogElement>("#infoModal")!;
-const gameModal = document.querySelector<HTMLDialogElement>("#gameModal")!;
-const boardSizeSelector = document.querySelector<HTMLDivElement>(
-  ".board-size-selector"
-)!;
-const difficultySelector = document.querySelector<HTMLDivElement>(
-  ".game-difficulty-selector"
-)!;
-const tiles: HTMLDivElement[] = [];
-let flaggedCount = 0;
-let unrevealedCount = 0;
-let gameOver = false;
-let gameModalTimeout: ReturnType<typeof setTimeout> | null = null;
-
-function updateMinesLeft(count: number): void {
-  minesLeft.textContent = `Radioactive rooms: ${count}`;
+function isDifficulty(value: string | undefined): value is Difficulty {
+  return DIFFICULTIES.some((difficulty) => difficulty === value);
 }
 
-function createBoard(): void {
-  boardElement.innerHTML = "";
-  tiles.length = 0;
-  boardElement.style.setProperty("--size", boardSize.toString());
-
-  for (let i = 0; i < boardSize; i++) {
-    for (let j = 0; j < boardSize; j++) {
-      const tile = document.createElement("div");
-      tile.classList.add("tile");
-      tile.dataset.status = "hidden";
-
-      tile.dataset.row = i.toString();
-      tile.dataset.col = j.toString();
-
-      boardElement.appendChild(tile);
-      tiles.push(tile);
-    }
+function getElement<T extends Element>(selector: string, type: { new (): T }): T {
+  const element = document.querySelector(selector);
+  if (!(element instanceof type)) {
+    throw new Error(`Expected an element matching "${selector}"`);
   }
+  return element;
 }
 
-function placeMines() {
-  let minesPlaced = 0;
-  while (minesPlaced < numberOfMines) {
-    const index = Math.floor(Math.random() * tiles.length);
+const boardElement = getElement(".board", HTMLDivElement);
+const minesCounter = getElement(".subtext", HTMLDivElement);
+const gameModal = getElement("#gameModal", HTMLDialogElement);
+const gameModalMessage = getElement("#modalMessage", HTMLSpanElement);
+const infoModal = getElement("#infoModal", HTMLDialogElement);
+
+let tilesPerSide = TILES_PER_SIDE.medium;
+let difficulty: Difficulty = "easy";
+let board: Board = createBoard(tilesPerSide, mineCountFor(tilesPerSide, difficulty));
+let tiles: HTMLDivElement[] = [];
+let gameOverModalTimer: ReturnType<typeof setTimeout> | null = null;
+
+function mineCountFor(size: number, level: Difficulty): number {
+  return Math.floor(size * size * MINE_DENSITY[level]);
+}
+
+function tileStatus(cell: Cell, outcome: GameOutcome): TileStatus {
+  if (cell.isMine && (cell.status === "revealed" || outcome === "lost")) return "mine";
+  if (cell.status === "revealed") return "number";
+  return cell.status;
+}
+
+function buildTiles(): void {
+  tiles = board.cells.map((_, index) => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    tile.dataset.index = String(index);
+    return tile;
+  });
+  boardElement.style.setProperty("--size", String(board.size));
+  boardElement.replaceChildren(...tiles);
+}
+
+function render(): void {
+  board.cells.forEach((cell, index) => {
     const tile = tiles[index];
-    if (tile.dataset.mine !== "true") {
-      tile.dataset.mine = "true";
-      minesPlaced++;
-    }
+    if (!tile) return;
+    const status = tileStatus(cell, board.outcome);
+    tile.dataset.status = status;
+    tile.textContent = status === "number" && cell.adjacentMines > 0 ? String(cell.adjacentMines) : "";
+  });
+  minesCounter.textContent = `Radioactive rooms: ${minesRemaining(board)}`;
+}
+
+function cancelGameOverModal(): void {
+  if (gameOverModalTimer !== null) {
+    clearTimeout(gameOverModalTimer);
+    gameOverModalTimer = null;
   }
 }
 
-function resetGame() {
-  if (gameModalTimeout) {
-    clearTimeout(gameModalTimeout);
-    gameModalTimeout = null;
-  }
-
-  gameOver = false;
-  flaggedCount = 0;
-  updateMinesLeft(numberOfMines);
-  createBoard();
-  placeMines();
-  unrevealedCount = tiles.filter((tile) => tile.dataset.mine !== "true").length;
+function newGame(): void {
+  cancelGameOverModal();
+  board = createBoard(tilesPerSide, mineCountFor(tilesPerSide, difficulty));
+  buildTiles();
+  render();
   if (gameModal.open) gameModal.close();
 }
 
-boardElement.addEventListener("contextmenu", (e) => {
-  e.preventDefault();
-  if (gameOver) return;
+function endGame(outcome: Exclude<GameOutcome, "playing">): void {
+  gameModalMessage.textContent = GAME_OVER_MESSAGE[outcome];
+  gameOverModalTimer = setTimeout(() => {
+    gameOverModalTimer = null;
+    gameModal.showModal();
+  }, GAME_OVER_MODAL_DELAY_MS);
+}
 
-  const tile = e.target as HTMLDivElement;
-  if (tile.classList.contains("tile")) {
-    if (tile.dataset.status === "hidden") {
-      if (flaggedCount >= numberOfMines) return;
-      tile.dataset.status = "flagged";
-      flaggedCount++;
-      updateMinesLeft(numberOfMines - flaggedCount);
-    } else if (tile.dataset.status === "flagged") {
-      tile.dataset.status = "hidden";
-      flaggedCount--;
-      updateMinesLeft(numberOfMines - flaggedCount);
-    }
-  }
-});
+function tileIndexFromEvent(e: Event): number | null {
+  if (!(e.target instanceof Element)) return null;
+  const tile = e.target.closest<HTMLElement>(".tile");
+  if (!tile || !boardElement.contains(tile)) return null;
+  const index = Number(tile.dataset.index);
+  return Number.isInteger(index) ? index : null;
+}
 
 boardElement.addEventListener("click", (e) => {
-  if (gameOver) return;
+  const index = tileIndexFromEvent(e);
+  if (index === null || board.outcome !== "playing") return;
 
-  const tile = e.target as HTMLDivElement;
-  if (tile.classList.contains("tile")) {
-    if (tile.dataset.status === "flagged") {
-      return;
-    }
-    if (tile.dataset.mine === "true") {
-      revealAllMines();
-      updateGameStatus("lose");
-    } else {
-      revealTile(tile);
-      if (unrevealedCount === 0) {
-        updateGameStatus("win");
-      }
-    }
-  }
+  reveal(board, index);
+  render();
+  if (board.outcome !== "playing") endGame(board.outcome);
 });
 
-function revealTile(tile: HTMLDivElement): void {
-  const row = Number(tile.dataset.row);
-  const col = Number(tile.dataset.col);
+boardElement.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  const index = tileIndexFromEvent(e);
+  if (index === null) return;
 
-  if (tile.dataset.status !== "hidden" || tile.dataset.mine === "true") {
-    return;
-  }
-
-  tile.dataset.status = "number";
-  unrevealedCount--;
-  const adjacentTiles = getAdjacentTiles(row, col);
-
-  const mineCount = adjacentTiles.filter(
-    (adjTile) => adjTile.dataset.mine === "true"
-  ).length;
-
-  if (mineCount > 0) {
-    tile.textContent = mineCount.toString();
-  } else {
-    adjacentTiles.forEach((adjTile) => revealTile(adjTile));
-  }
-}
-
-function getAdjacentTiles(row: number, col: number) {
-  const adjacentTiles = [];
-
-  for (let i = row - 1; i <= row + 1; i++) {
-    for (let j = col - 1; j <= col + 1; j++) {
-      if (i >= 0 && i < boardSize && j >= 0 && j < boardSize) {
-        const adjTile = tiles.find(
-          (t) => Number(t.dataset.row) === i && Number(t.dataset.col) === j
-        );
-        if (adjTile && !(i === row && j === col)) {
-          adjacentTiles.push(adjTile);
-        }
-      }
-    }
-  }
-
-  return adjacentTiles;
-}
-
-function revealAllMines() {
-  tiles.forEach((tile) => {
-    if (tile.dataset.mine === "true") {
-      tile.dataset.status = "mine";
-    }
-  });
-}
-
-function updateGameStatus(condition: "win" | "lose") {
-  const modalMessage = document.querySelector<HTMLDivElement>("#modalMessage")!;
-
-  if (condition === "lose") {
-    modalMessage.textContent = "You Lose!";
-  } else if (condition === "win") {
-    modalMessage.textContent = "You Win!";
-  }
-
-  gameOver = true;
-  showGameModal();
-}
-
-function showGameModal() {
-  gameModalTimeout = setTimeout(() => {
-    gameModalTimeout = null;
-    gameModal.showModal();
-  }, 1500);
-}
+  toggleFlag(board, index);
+  render();
+});
 
 function closeOnBackdropClick(dialog: HTMLDialogElement): void {
   dialog.addEventListener("click", (e) => {
@@ -204,62 +149,45 @@ function closeOnBackdropClick(dialog: HTMLDialogElement): void {
   });
 }
 
-document
-  .querySelector<HTMLButtonElement>("#replayButton")
-  ?.addEventListener("click", resetGame);
+function bindOptionGroup(
+  container: HTMLElement,
+  attribute: "size" | "difficulty",
+  apply: (value: string | undefined) => boolean
+): void {
+  container.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const option = e.target.closest<HTMLElement>(`[data-${attribute}]`);
+    if (!option || option.classList.contains("active")) return;
+    if (!apply(option.dataset[attribute])) return;
 
-document
-  .querySelector<HTMLButtonElement>("#closeButton")
-  ?.addEventListener("click", () => gameModal.close());
+    for (const button of container.querySelectorAll(`[data-${attribute}]`)) {
+      const selected = button === option;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    newGame();
+  });
+}
 
-document
-  .querySelector<HTMLButtonElement>("#okButton")
-  ?.addEventListener("click", () => infoModal.close());
-
-document
-  .querySelector<HTMLButtonElement>("[data-reset]")!
-  .addEventListener("click", resetGame);
-
-infoIcon.addEventListener("click", () => infoModal.showModal());
+getElement("[data-reset]", HTMLButtonElement).addEventListener("click", newGame);
+getElement("#replayButton", HTMLButtonElement).addEventListener("click", newGame);
+getElement("#closeButton", HTMLButtonElement).addEventListener("click", () => gameModal.close());
+getElement("#okButton", HTMLButtonElement).addEventListener("click", () => infoModal.close());
+getElement("#infoIcon", HTMLButtonElement).addEventListener("click", () => infoModal.showModal());
 
 closeOnBackdropClick(gameModal);
 closeOnBackdropClick(infoModal);
 
-function handleSelectorClick(
-  dataAttr: string,
-  containerSelector: string,
-  onSelect: (target: HTMLElement) => void
-) {
-  return (e: MouseEvent) => {
-    const target = e.target as HTMLElement;
-    if (!target.matches(`[${dataAttr}]`)) return;
-    if (target.classList.contains("active")) return;
+bindOptionGroup(getElement(".board-size-selector", HTMLDivElement), "size", (value) => {
+  if (!isBoardSize(value)) return false;
+  tilesPerSide = TILES_PER_SIDE[value];
+  return true;
+});
 
-    document.querySelectorAll(`${containerSelector} [${dataAttr}]`).forEach((btn) => {
-      btn.classList.remove("active");
-      btn.setAttribute("aria-pressed", "false");
-    });
-    target.classList.add("active");
-    target.setAttribute("aria-pressed", "true");
+bindOptionGroup(getElement(".game-difficulty-selector", HTMLDivElement), "difficulty", (value) => {
+  if (!isDifficulty(value)) return false;
+  difficulty = value;
+  return true;
+});
 
-    onSelect(target);
-    numberOfMines = calcMines();
-    resetGame();
-  };
-}
-
-boardSizeSelector.addEventListener(
-  "click",
-  handleSelectorClick("data-size", ".board-size-selector", (target) => {
-    boardSize = boardSizeOptions[target.dataset.size as keyof typeof boardSizeOptions];
-  })
-);
-
-difficultySelector.addEventListener(
-  "click",
-  handleSelectorClick("data-difficulty", ".game-difficulty-selector", (target) => {
-    currentDifficulty = target.dataset.difficulty as Difficulty;
-  })
-);
-
-resetGame();
+newGame();
