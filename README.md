@@ -2,7 +2,7 @@
 
 ## Introduction
 
-![HTML](tech/html.png) ![CSS](tech/css.png) ![TypeScript](tech/typescript.png) ![Vite](tech/vite.png) ![VSCode](tech/vscode.png) ![ChatGPT](tech/chatgpt.png)
+![HTML](tech/html.png) ![CSS](tech/css.png) ![TypeScript](tech/typescript.png) ![Vite](tech/vite.png) ![ESLint](tech/eslint.png) ![VSCode](tech/vscode.png) ![ChatGPT](tech/chatgpt.png)
 
 Welcome to Nuclear Sweeper, an exhilarating variation of the classic Minesweeper game with a radioactive twist! In this game, your objective is to open every safe room on the board without entering a radioactive one. Sweep the board by clicking on rooms to reveal their safety status, use flags to mark suspected radioactive rooms, and avoid uncovering any radioactive material to stay safe. Your first room is always safe, and the game can be played with a mouse, a touch screen or a keyboard. Adjust the board size and challenge yourself with different difficulty levels to enhance your gameplay experience. Dive into Nuclear Sweeper and test your strategic skills in this high-stakes environment!
 
