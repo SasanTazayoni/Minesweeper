@@ -24,8 +24,14 @@ export function createBoard(size: number, mineCount: number): Board {
   if (!Number.isInteger(size) || size < 1) {
     throw new RangeError(`Board size must be a positive integer, got ${size}`);
   }
-  if (!Number.isInteger(mineCount) || mineCount < 0 || mineCount > cellCount - SAFE_ZONE_MAX_CELLS) {
-    throw new RangeError(`Cannot fit ${mineCount} mines on a ${size}x${size} board`);
+  if (
+    !Number.isInteger(mineCount) ||
+    mineCount < 0 ||
+    mineCount > cellCount - SAFE_ZONE_MAX_CELLS
+  ) {
+    throw new RangeError(
+      `Cannot fit ${mineCount} mines on a ${size}x${size} board`,
+    );
   }
 
   return {
@@ -57,7 +63,11 @@ export function neighbours(size: number, index: number): number[] {
   return result;
 }
 
-function placeMines(board: Board, safeIndex: number, random: () => number): void {
+function placeMines(
+  board: Board,
+  safeIndex: number,
+  random: () => number,
+): void {
   const safeZone = new Set([safeIndex, ...neighbours(board.size, safeIndex)]);
   const mines = new Set<number>();
 
@@ -70,14 +80,21 @@ function placeMines(board: Board, safeIndex: number, random: () => number): void
     cell.isMine = mines.has(index);
   });
   board.cells.forEach((cell, index) => {
-    cell.adjacentMines = neighbours(board.size, index).filter((n) => mines.has(n)).length;
+    cell.adjacentMines = neighbours(board.size, index).filter((n) =>
+      mines.has(n),
+    ).length;
   });
   board.minesPlaced = true;
 }
 
-export function reveal(board: Board, index: number, random: () => number = Math.random): void {
+export function reveal(
+  board: Board,
+  index: number,
+  random: () => number = Math.random,
+): void {
   const target = board.cells[index];
-  if (!target || board.outcome !== "playing" || target.status !== "hidden") return;
+  if (!target || board.outcome !== "playing" || target.status !== "hidden")
+    return;
 
   if (!board.minesPlaced) placeMines(board, index, random);
 
@@ -88,13 +105,18 @@ export function reveal(board: Board, index: number, random: () => number = Math.
   }
 
   const pending = [index];
-  for (let current = pending.pop(); current !== undefined; current = pending.pop()) {
+  for (
+    let current = pending.pop();
+    current !== undefined;
+    current = pending.pop()
+  ) {
     const cell = board.cells[current];
     if (!cell || cell.status !== "hidden" || cell.isMine) continue;
 
     cell.status = "revealed";
     board.hiddenSafeCells--;
-    if (cell.adjacentMines === 0) pending.push(...neighbours(board.size, current));
+    if (cell.adjacentMines === 0)
+      pending.push(...neighbours(board.size, current));
   }
 
   if (board.hiddenSafeCells === 0) board.outcome = "won";

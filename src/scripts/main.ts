@@ -42,7 +42,10 @@ function isDifficulty(value: string | undefined): value is Difficulty {
   return DIFFICULTIES.some((difficulty) => difficulty === value);
 }
 
-function getElement<T extends Element>(selector: string, type: { new (): T }): T {
+function getElement<T extends Element>(
+  selector: string,
+  type: { new (): T },
+): T {
   const element = document.querySelector(selector);
   if (!(element instanceof type)) {
     throw new Error(`Expected an element matching "${selector}"`);
@@ -58,7 +61,10 @@ const infoModal = getElement("#infoModal", HTMLDialogElement);
 
 let tilesPerSide = TILES_PER_SIDE.medium;
 let difficulty: Difficulty = "easy";
-let board: Board = createBoard(tilesPerSide, mineCountFor(tilesPerSide, difficulty));
+let board: Board = createBoard(
+  tilesPerSide,
+  mineCountFor(tilesPerSide, difficulty),
+);
 let tiles: HTMLDivElement[] = [];
 let gameOverModalTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -67,7 +73,8 @@ function mineCountFor(size: number, level: Difficulty): number {
 }
 
 function tileStatus(cell: Cell, outcome: GameOutcome): TileStatus {
-  if (cell.isMine && (cell.status === "revealed" || outcome === "lost")) return "mine";
+  if (cell.isMine && (cell.status === "revealed" || outcome === "lost"))
+    return "mine";
   if (cell.status === "revealed") return "number";
   return cell.status;
 }
@@ -89,7 +96,10 @@ function render(): void {
     if (!tile) return;
     const status = tileStatus(cell, board.outcome);
     tile.dataset.status = status;
-    tile.textContent = status === "number" && cell.adjacentMines > 0 ? String(cell.adjacentMines) : "";
+    tile.textContent =
+      status === "number" && cell.adjacentMines > 0
+        ? String(cell.adjacentMines)
+        : "";
   });
   minesCounter.textContent = `Radioactive rooms: ${minesRemaining(board)}`;
 }
@@ -152,7 +162,7 @@ function closeOnBackdropClick(dialog: HTMLDialogElement): void {
 function bindOptionGroup(
   container: HTMLElement,
   attribute: "size" | "difficulty",
-  apply: (value: string | undefined) => boolean
+  apply: (value: string | undefined) => boolean,
 ): void {
   container.addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
@@ -169,25 +179,45 @@ function bindOptionGroup(
   });
 }
 
-getElement("[data-reset]", HTMLButtonElement).addEventListener("click", newGame);
-getElement("#replayButton", HTMLButtonElement).addEventListener("click", newGame);
-getElement("#closeButton", HTMLButtonElement).addEventListener("click", () => gameModal.close());
-getElement("#okButton", HTMLButtonElement).addEventListener("click", () => infoModal.close());
-getElement("#infoIcon", HTMLButtonElement).addEventListener("click", () => infoModal.showModal());
+getElement("[data-reset]", HTMLButtonElement).addEventListener(
+  "click",
+  newGame,
+);
+getElement("#replayButton", HTMLButtonElement).addEventListener(
+  "click",
+  newGame,
+);
+getElement("#closeButton", HTMLButtonElement).addEventListener("click", () =>
+  gameModal.close(),
+);
+getElement("#okButton", HTMLButtonElement).addEventListener("click", () =>
+  infoModal.close(),
+);
+getElement("#infoIcon", HTMLButtonElement).addEventListener("click", () =>
+  infoModal.showModal(),
+);
 
 closeOnBackdropClick(gameModal);
 closeOnBackdropClick(infoModal);
 
-bindOptionGroup(getElement(".board-size-selector", HTMLDivElement), "size", (value) => {
-  if (!isBoardSize(value)) return false;
-  tilesPerSide = TILES_PER_SIDE[value];
-  return true;
-});
+bindOptionGroup(
+  getElement(".board-size-selector", HTMLDivElement),
+  "size",
+  (value) => {
+    if (!isBoardSize(value)) return false;
+    tilesPerSide = TILES_PER_SIDE[value];
+    return true;
+  },
+);
 
-bindOptionGroup(getElement(".game-difficulty-selector", HTMLDivElement), "difficulty", (value) => {
-  if (!isDifficulty(value)) return false;
-  difficulty = value;
-  return true;
-});
+bindOptionGroup(
+  getElement(".game-difficulty-selector", HTMLDivElement),
+  "difficulty",
+  (value) => {
+    if (!isDifficulty(value)) return false;
+    difficulty = value;
+    return true;
+  },
+);
 
 newGame();
