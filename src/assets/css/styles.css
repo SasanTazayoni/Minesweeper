@@ -392,6 +392,15 @@ h2 {
   outline: none;
 }
 
+.info-modal-content > h3 {
+  margin: 1.5em 0 0.5em;
+  font-size: 1em;
+}
+
+.info-modal-content > h3 + p {
+  margin-top: 0;
+}
+
 .info-modal-content li {
   margin: 10px 0;
 }

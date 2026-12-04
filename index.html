@@ -81,19 +81,30 @@
         <div class="modal-content info-modal-content">
             <h2 id="infoModalTitle" tabindex="-1" autofocus>Instructions</h2>
             <p>Welcome to Nuclear Sweeper, a thrilling variation of the classic Minesweeper game with a radioactive twist!</p>
-            
-            <strong>Objective:</strong>
 
-            <p>Your goal is to uncover all safe rooms on the board while marking radioactive rooms (mines) to prevent accidental exposure.</p>
-            
-            <strong>How to Play:</strong>
-            
+            <h3>Objective</h3>
+            <p>Open every safe room on the board without entering a radioactive one.</p>
+
+            <h3>How to Play</h3>
             <ul>
-                <li><strong>Sweep the Board:</strong> Click on the rooms to reveal whether they are safe or contain radioactive materials. Each room you uncover will either show a number indicating adjacent radioactive rooms or be empty.</li>
-                <li><strong>Mark Radioactive Rooms:</strong> Use flags to mark rooms suspected of containing radioactive materials. This helps in avoiding these rooms and sealing them off.</li>
-                <li><strong>Avoid Radioactive Rooms:</strong> Entering a room with radioactive material results in a loss. All remaining radioactive rooms will be revealed and the game ends.</li>
-                <li><strong>Win the Game:</strong> Successfully mark all radioactive rooms and uncover all safe rooms to win.</li>
-                <li><strong>Controls:</strong> Click or tap a room to open it. Right-click, or press and hold on a touch screen, to flag it. With a keyboard, use the arrow keys to move, Enter or Space to open and F to flag.</li>
+                <li><strong>Open rooms:</strong> Your first room is always safe and opens up an area. Each safe room shows how many of the 8 rooms around it, including diagonals, are radioactive. A room with no radioactive neighbours opens all of them automatically.</li>
+                <li><strong>Flag radioactive rooms:</strong> Flag a room you think is radioactive so you can't open it by accident. The "Radioactive rooms" counter goes down by one for each flag, and you can't place more flags than there are radioactive rooms.</li>
+                <li><strong>Avoid radioactive rooms:</strong> Opening a radioactive room ends the game and reveals every radioactive room. Choose Replay to start again, or Close to study the board.</li>
+                <li><strong>Win the game:</strong> Open every safe room to win. Flags are optional; they're there to help you keep track.</li>
+            </ul>
+
+            <h3>Controls</h3>
+            <ul>
+                <li><strong>Mouse:</strong> click a room to open it, right-click to flag it.</li>
+                <li><strong>Touch screen:</strong> tap a room to open it, press and hold to flag it.</li>
+                <li><strong>Keyboard:</strong> use the arrow keys to move, Enter or Space to open a room and F to flag it.</li>
+            </ul>
+
+            <h3>Settings</h3>
+            <ul>
+                <li><strong>Board size:</strong> Small (9×9), Medium (12×12) or Large (15×15).</li>
+                <li><strong>Difficulty:</strong> on Easy, Medium and Hard, 15%, 18% and 21% of rooms are radioactive.</li>
+                <li>Changing either setting, or pressing Reset, starts a new game.</li>
             </ul>
             <div class="modal-buttons">
                 <button type="button" class="button" id="okButton">OK</button>
