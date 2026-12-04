@@ -194,14 +194,10 @@ function updateGameStatus(condition: "win" | "lose") {
 function showGameModal() {
   gameModalTimeout = setTimeout(() => {
     gameModalTimeout = null;
-    // showModal() makes the page behind inert, moves focus to the autofocus
-    // button, closes on Escape and returns focus to where it was on close.
     gameModal.showModal();
   }, 1500);
 }
 
-// The visible box is .modal-content, so a click targeting the <dialog>
-// element itself landed on its ::backdrop.
 function closeOnBackdropClick(dialog: HTMLDialogElement): void {
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
@@ -237,8 +233,6 @@ function handleSelectorClick(
   return (e: MouseEvent) => {
     const target = e.target as HTMLElement;
     if (!target.matches(`[${dataAttr}]`)) return;
-    // Keyboard activation bypasses the CSS pointer-events guard, so re-selecting
-    // the current option must be ignored here or it would reset the game.
     if (target.classList.contains("active")) return;
 
     document.querySelectorAll(`${containerSelector} [${dataAttr}]`).forEach((btn) => {

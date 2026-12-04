@@ -1,7 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
 
-// GitHub Pages can't send response headers, so the CSP ships as a <meta> tag.
-// Build-only: in dev, Vite injects CSS through <style> tags, which this policy blocks.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self'",
