@@ -49,9 +49,10 @@
                 </svg>
             </button>
         </h1>
-        <div class="subtext"></div>
+        <div class="subtext" role="status"></div>
         <button class="button button--reset" data-reset>Reset</button>
-        <div class="board"></div>
+        <div class="board" role="grid" aria-label="Minefield" aria-describedby="boardHelp"></div>
+        <p id="boardHelp" class="visually-hidden">Use the arrow keys to move between rooms, Enter or Space to open a room, and F to flag it.</p>
         <div class="board-size-selector">
             <span>Board size:</span>
             <button class="button" data-size="small" aria-pressed="false">Small</button>
@@ -92,6 +93,7 @@
                 <li><strong>Mark Radioactive Rooms:</strong> Use flags to mark rooms suspected of containing radioactive materials. This helps in avoiding these rooms and sealing them off.</li>
                 <li><strong>Avoid Radioactive Rooms:</strong> Entering a room with radioactive material results in a loss. All remaining radioactive rooms will be revealed and the game ends.</li>
                 <li><strong>Win the Game:</strong> Successfully mark all radioactive rooms and uncover all safe rooms to win.</li>
+                <li><strong>Controls:</strong> Click or tap a room to open it. Right-click, or press and hold on a touch screen, to flag it. With a keyboard, use the arrow keys to move, Enter or Space to open and F to flag.</li>
             </ul>
             <div class="modal-buttons">
                 <button type="button" class="button" id="okButton">OK</button>

@@ -20,6 +20,18 @@
   box-sizing: border-box;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 body {
   margin: 0;
   color: var(--color-green-neon);
@@ -167,7 +179,6 @@ h2 {
   --see-through: 65%;
   display: inline-grid;
   padding: 10px;
-  grid-template-columns: repeat(var(--size), var(--tile-size));
   grid-template-rows: repeat(var(--size), var(--tile-size));
   gap: 4px;
   background-color: color-mix(
@@ -179,19 +190,41 @@ h2 {
   font-size: 3rem;
 }
 
-.board > * {
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(var(--size), var(--tile-size));
+  grid-template-rows: var(--tile-size);
+  gap: inherit;
+}
+
+.tile {
   width: 100%;
   height: 100%;
+  margin: 0;
+  padding: 0;
   display: flex;
   justify-content: center;
   align-items: center;
+  appearance: none;
+  font: inherit;
   color: var(--color-tile-number);
   border: 2px solid var(--color-green-border);
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   border-radius: 3px;
 }
 
-.board > [data-status="hidden"] {
+.tile:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--color-yellow);
+  outline-offset: 1px;
+}
+
+.tile[data-status="hidden"] {
   background-color: color-mix(
     in srgb,
     var(--color-tile-hidden) var(--see-through),
@@ -205,23 +238,23 @@ h2 {
   cursor: pointer;
 }
 
-.board > [data-status="number"] {
+.tile[data-status="number"] {
   background-color: var(--color-tile-revealed);
 }
 
-.board > [data-status="mine"],
-.board > [data-status="flagged"] {
+.tile[data-status="mine"],
+.tile[data-status="flagged"] {
   background-size: 80% 80%;
   background-repeat: no-repeat;
   background-position: center;
 }
 
-.board > [data-status="mine"] {
+.tile[data-status="mine"] {
   background-color: var(--color-tile-mine);
   background-image: url("../images/mine.png");
 }
 
-.board > [data-status="flagged"] {
+.tile[data-status="flagged"] {
   background-color: var(--color-yellow);
   background-image: url("../images/flag.png");
 }
