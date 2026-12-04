@@ -26,8 +26,8 @@ let numberOfMines: number = calcMines();
 const boardElement = document.querySelector<HTMLDivElement>(".board")!;
 const minesLeft = document.querySelector<HTMLDivElement>(".subtext")!;
 const infoIcon = document.querySelector<HTMLButtonElement>("#infoIcon")!;
-const infoModal = document.querySelector<HTMLDivElement>("#infoModal")!;
-const gameModal = document.querySelector<HTMLDivElement>("#gameModal")!;
+const infoModal = document.querySelector<HTMLDialogElement>("#infoModal")!;
+const gameModal = document.querySelector<HTMLDialogElement>("#gameModal")!;
 const boardSizeSelector = document.querySelector<HTMLDivElement>(
   ".board-size-selector"
 )!;
@@ -88,7 +88,7 @@ function resetGame() {
   createBoard();
   placeMines();
   unrevealedCount = tiles.filter((tile) => tile.dataset.mine !== "true").length;
-  gameModal.style.display = "none";
+  if (gameModal.open) gameModal.close();
 }
 
 boardElement.addEventListener("contextmenu", (e) => {
@@ -195,8 +195,19 @@ function updateGameStatus(condition: "win" | "lose") {
 
 function showGameModal() {
   gameModalTimeout = setTimeout(() => {
-    gameModal.style.display = "flex";
+    gameModalTimeout = null;
+    // showModal() makes the page behind inert, moves focus to the autofocus
+    // button, closes on Escape and returns focus to where it was on close.
+    gameModal.showModal();
   }, 1500);
+}
+
+// The visible box is .modal-content, so a click targeting the <dialog>
+// element itself landed on its ::backdrop.
+function closeOnBackdropClick(dialog: HTMLDialogElement): void {
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
 }
 
 document
@@ -205,35 +216,20 @@ document
 
 document
   .querySelector<HTMLButtonElement>("#closeButton")
-  ?.addEventListener("click", () => {
-    gameModal.style.display = "none";
-  });
+  ?.addEventListener("click", () => gameModal.close());
 
 document
   .querySelector<HTMLButtonElement>("#okButton")
-  ?.addEventListener("click", () => {
-    infoModal.style.display = "none";
-  });
+  ?.addEventListener("click", () => infoModal.close());
 
 document
   .querySelector<HTMLButtonElement>("[data-reset]")!
   .addEventListener("click", resetGame);
 
-gameModal.addEventListener("click", (e) => {
-  if (e.target === gameModal) {
-    gameModal.style.display = "none";
-  }
-});
+infoIcon.addEventListener("click", () => infoModal.showModal());
 
-infoIcon.addEventListener("click", () => {
-  infoModal.style.display = "flex";
-});
-
-infoModal.addEventListener("click", (e) => {
-  if (e.target === infoModal) {
-    infoModal.style.display = "none";
-  }
-});
+closeOnBackdropClick(gameModal);
+closeOnBackdropClick(infoModal);
 
 function handleSelectorClick(
   dataAttr: string,

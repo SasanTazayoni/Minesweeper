@@ -165,50 +165,9 @@ h2 {
   outline-offset: 4px;
 }
 
-.info-modal {
-  display: none;
-  position: fixed;
-  z-index: 10;
-  justify-content: center;
-  align-items: center;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background-color: rgba(0, 0, 0, 0.8);
-}
-
-.info-modal-content {
-  background-color: rgb(8, 73, 8);
-  margin: 5% auto;
-  padding: 30px;
-  border: 2px solid rgb(56, 219, 56);
-  text-align: center;
-  max-width: 800px;
-  border-radius: 10px;
-  color: rgb(255, 251, 0);
-  font-size: 16px;
-  text-align: left;
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.info-modal-content > h2 {
-  text-align: center;
-}
-
-.info-modal-content li {
-  margin: 10px 0;
-}
-
 @media screen and (max-width: 1024px) {
   .info-icon-container {
     font-size: 35px;
-  }
-
-  .info-modal-content {
-    max-width: 400px;
   }
 }
 
@@ -218,30 +177,9 @@ h2 {
   }
 }
 
-@media screen and (max-width: 428px) {
-  .info-modal-content {
-    padding: 20px;
-    max-width: 300px;
-  }
-}
-
 @media screen and (max-width: 376px) {
   .info-icon-container {
     font-size: 20px;
-  }
-
-  .info-modal-content ul {
-    padding-left: 30px;
-  }
-}
-
-@media screen and (max-width: 324px) {
-  .info-modal-content {
-    max-width: 240px;
-  }
-
-  .info-modal-content ul {
-    padding-left: 20px;
   }
 }
 
@@ -340,32 +278,25 @@ h2 {
   }
 }
 
-/* End-game modal */
+/* Modals (native <dialog>: the element is a transparent, centred wrapper;
+   .modal-content is the visible box, so a click whose target is the dialog
+   itself can only have landed on the backdrop) */
 
-.game-modal {
-  display: none;
-  position: fixed;
-  z-index: 1;
-  justify-content: center;
-  align-items: center;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+.modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(255, 251, 0);
+}
+
+.modal::backdrop {
   background-color: rgba(0, 0, 0, 0.8);
 }
 
-.game-modal-content {
+.modal-content {
   background-color: rgb(8, 73, 8);
-  margin: 15% auto;
-  padding: 20px;
   border: 2px solid rgb(56, 219, 56);
-  width: 80%;
-  text-align: center;
-  max-width: 400px;
   border-radius: 10px;
-  color: rgb(255, 251, 0);
 }
 
 .modal-buttons {
@@ -374,8 +305,49 @@ h2 {
   margin-top: 20px;
 }
 
+.game-modal {
+  width: 80%;
+  max-width: 400px;
+}
+
+.game-modal-content {
+  padding: 20px;
+  text-align: center;
+}
+
+.info-modal {
+  max-width: 800px;
+}
+
+.info-modal-content {
+  padding: 30px;
+  font-size: 16px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.info-modal-content > h2 {
+  text-align: center;
+}
+
+/* The heading only takes focus programmatically when the dialog opens; it is
+   not interactive, so it doesn't need a focus ring. */
+.info-modal-content > h2:focus {
+  outline: none;
+}
+
+.info-modal-content li {
+  margin: 10px 0;
+}
+
+@media screen and (max-width: 1024px) {
+  .info-modal {
+    max-width: 400px;
+  }
+}
+
 @media screen and (max-width: 768px) {
-  .game-modal-content {
+  .game-modal {
     max-width: 300px;
   }
 }
@@ -383,6 +355,30 @@ h2 {
 @media screen and (max-width: 428px) {
   .game-modal-content {
     font-size: 1.5rem;
+  }
+
+  .info-modal {
+    max-width: 300px;
+  }
+
+  .info-modal-content {
+    padding: 20px;
+  }
+}
+
+@media screen and (max-width: 376px) {
+  .info-modal-content ul {
+    padding-left: 30px;
+  }
+}
+
+@media screen and (max-width: 324px) {
+  .info-modal {
+    max-width: 240px;
+  }
+
+  .info-modal-content ul {
+    padding-left: 20px;
   }
 }
 

@@ -66,19 +66,21 @@
         </div>
     </main>
 
-    <div id="gameModal" class="game-modal">
-        <div class="game-modal-content">
+    <dialog id="gameModal" class="modal game-modal" aria-labelledby="modalMessage">
+        <div class="modal-content game-modal-content">
             <span id="modalMessage"></span>
             <div class="modal-buttons">
-                <button class="button" id="replayButton">Replay</button>
-                <button class="button" id="closeButton">Close</button>
+                <button type="button" class="button" id="replayButton" autofocus>Replay</button>
+                <button type="button" class="button" id="closeButton">Close</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div id="infoModal" class="info-modal">
-        <div class="info-modal-content">
-            <h2>Instructions</h2>
+    <dialog id="infoModal" class="modal info-modal" aria-labelledby="infoModalTitle">
+        <div class="modal-content info-modal-content">
+            <!-- Focus lands on the heading (not the OK button at the bottom) so the
+                 scrollable instructions open at the top on small screens. -->
+            <h2 id="infoModalTitle" tabindex="-1" autofocus>Instructions</h2>
             <p>Welcome to Nuclear Sweeper, a thrilling variation of the classic Minesweeper game with a radioactive twist!</p>
             
             <strong>Objective:</strong>
@@ -94,10 +96,10 @@
                 <li><strong>Win the Game:</strong> Successfully mark all radioactive rooms and uncover all safe rooms to win.</li>
             </ul>
             <div class="modal-buttons">
-                <button class="button" id="okButton">OK</button>
+                <button type="button" class="button" id="okButton">OK</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <footer>
         <p>&copy; Nuclear Sweeper 2024</p>
