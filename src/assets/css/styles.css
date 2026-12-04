@@ -1,14 +1,30 @@
+/* Design tokens */
+
+:root {
+  --color-yellow: rgb(255, 251, 0);
+  --color-green-neon: rgb(81, 255, 0);
+  --color-green-border: rgb(56, 219, 56);
+  --color-green-dark: rgb(8, 73, 8);
+  --color-tile-hidden: rgb(6, 161, 6);
+  --color-tile-revealed: rgb(188, 188, 255);
+  --color-tile-number: rgb(0, 35, 192);
+  --color-tile-mine: red;
+  --color-backdrop: rgba(0, 0, 0, 0.8);
+
+  --font-fallback: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  --font-body: "Roboto", var(--font-fallback);
+  --font-display: "Orbitron", var(--font-fallback);
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-size: 3rem;
-  color: rgb(81, 255, 0);
-  font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
-    sans-serif;
+  color: var(--color-green-neon);
+  font-family: var(--font-body);
 }
 
 .background {
@@ -39,50 +55,12 @@ body {
   }
 }
 
-@media screen and (max-width: 1024px) {
-  body {
-    font-size: 2.5rem;
-  }
-}
-
-@media screen and (max-width: 768px) {
-  body {
-    font-size: 2rem;
-  }
-}
-
-@media screen and (max-width: 540px) {
-  body {
-    font-size: 1.5rem;
-  }
-}
-
-@media screen and (max-width: 428px) {
-  body {
-    font-size: 1.2rem;
-  }
-}
-
-@media screen and (max-width: 376px) {
-  body {
-    font-size: 1rem;
-  }
-}
-
-@media screen and (max-width: 324px) {
-  body {
-    font-size: 0.8rem;
-  }
-}
-
 /* Page header */
 
 h1,
 h2 {
-  font-family: "Orbitron", system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
-    sans-serif;
-  color: rgb(255, 251, 0);
+  font-family: var(--font-display);
+  color: var(--color-yellow);
 }
 
 .title {
@@ -91,7 +69,7 @@ h2 {
 }
 
 .subtext {
-  color: rgb(255, 251, 0);
+  color: var(--color-yellow);
   font-size: 1.5rem;
   margin-bottom: 10px;
 }
@@ -144,14 +122,16 @@ h2 {
   border: 0;
   border-radius: 50%;
   background: none;
-  color: rgb(255, 251, 0);
+  color: var(--color-yellow);
   font-size: 40px;
   line-height: 1;
   cursor: pointer;
 }
 
+/* Resting opacity is the lowest that keeps the icon at 3:1 against the
+   background photo (WCAG non-text contrast); hover/focus go to full. */
 .info-icon-container > .icon {
-  opacity: 0.4;
+  opacity: 0.7;
   transition: 0.3s;
 }
 
@@ -161,7 +141,7 @@ h2 {
 }
 
 .info-icon-container:focus-visible {
-  outline: 2px solid rgb(255, 251, 0);
+  outline: 2px solid var(--color-yellow);
   outline-offset: 4px;
 }
 
@@ -183,17 +163,26 @@ h2 {
   }
 }
 
-/* Board */
+/* Board
+   --size (tiles per side) is set from main.ts; the tile size, gap and
+   padding scale down together at each breakpoint. Tile numbers are sized
+   here explicitly rather than inherited from body.
+
+   Only the board background and hidden tiles are see-through. Revealed,
+   flagged and mine tiles are opaque so their numbers and icons keep full
+   contrast (an opacity on .board would fade them too). */
 
 .board {
+  --tile-size: 40px;
+  --see-through: 65%;
   display: inline-grid;
   padding: 10px;
-  grid-template-columns: repeat(var(--size), 40px);
-  grid-template-rows: repeat(var(--size), 40px);
+  grid-template-columns: repeat(var(--size), var(--tile-size));
+  grid-template-rows: repeat(var(--size), var(--tile-size));
   gap: 4px;
-  background-color: rgb(8, 73, 8);
+  background-color: color-mix(in srgb, var(--color-green-dark) var(--see-through), transparent);
   border-radius: 5px;
-  opacity: 0.65;
+  font-size: 3rem;
 }
 
 .board > * {
@@ -202,79 +191,87 @@ h2 {
   display: flex;
   justify-content: center;
   align-items: center;
-  color: rgb(0, 35, 192);
-  border: 2px solid rgb(56, 219, 56);
+  color: var(--color-tile-number);
+  border: 2px solid var(--color-green-border);
   user-select: none;
   border-radius: 3px;
 }
 
 .board > [data-status="hidden"] {
-  background-color: rgb(6, 161, 6);
+  background-color: color-mix(in srgb, var(--color-tile-hidden) var(--see-through), transparent);
+  border-color: color-mix(in srgb, var(--color-green-border) var(--see-through), transparent);
   cursor: pointer;
 }
 
-.board > [data-status="mine"] {
-  background-color: red;
-  background-image: url("../images/mine.png");
+.board > [data-status="number"] {
+  background-color: var(--color-tile-revealed);
+}
+
+.board > [data-status="mine"],
+.board > [data-status="flagged"] {
   background-size: 80% 80%;
   background-repeat: no-repeat;
   background-position: center;
 }
 
-.board > [data-status="number"] {
-  background-color: rgb(188, 188, 255);
+.board > [data-status="mine"] {
+  background-color: var(--color-tile-mine);
+  background-image: url("../images/mine.png");
 }
 
 .board > [data-status="flagged"] {
-  background-color: rgb(255, 251, 0);
+  background-color: var(--color-yellow);
   background-image: url("../images/flag.png");
-  background-size: 80% 80%;
-  background-repeat: no-repeat;
-  background-position: center;
+}
+
+@media screen and (max-width: 1024px) {
+  .board {
+    font-size: 2.5rem;
+  }
 }
 
 @media screen and (max-width: 768px) {
   .board {
+    --tile-size: 30px;
     padding: 8px;
-    grid-template-columns: repeat(var(--size), 30px);
-    grid-template-rows: repeat(var(--size), 30px);
     gap: 3px;
+    font-size: 2rem;
   }
 }
 
 @media screen and (max-width: 540px) {
   .board {
+    --tile-size: 24px;
     padding: 6px;
-    grid-template-columns: repeat(var(--size), 24px);
-    grid-template-rows: repeat(var(--size), 24px);
     gap: 2.4px;
+    font-size: 1.5rem;
   }
 }
 
 @media screen and (max-width: 428px) {
   .board {
+    --tile-size: 20px;
     padding: 5px;
-    grid-template-columns: repeat(var(--size), 20px);
-    grid-template-rows: repeat(var(--size), 20px);
     gap: 2px;
+    font-size: 1.2rem;
   }
 }
 
 @media screen and (max-width: 376px) {
   .board {
+    --tile-size: 16px;
     padding: 4px;
-    grid-template-columns: repeat(var(--size), 16px);
-    grid-template-rows: repeat(var(--size), 16px);
     gap: 1.6px;
+    font-size: 1rem;
   }
 }
 
 @media screen and (max-width: 324px) {
   .board {
+    --tile-size: 14px;
     padding: 3.5px;
-    grid-template-columns: repeat(var(--size), 14px);
-    grid-template-rows: repeat(var(--size), 14px);
     gap: 1.4px;
+    font-size: 0.8rem;
   }
 }
 
@@ -286,16 +283,16 @@ h2 {
   padding: 0;
   border: 0;
   background: transparent;
-  color: rgb(255, 251, 0);
+  color: var(--color-yellow);
 }
 
 .modal::backdrop {
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: var(--color-backdrop);
 }
 
 .modal-content {
-  background-color: rgb(8, 73, 8);
-  border: 2px solid rgb(56, 219, 56);
+  background-color: var(--color-green-dark);
+  border: 2px solid var(--color-green-border);
   border-radius: 10px;
 }
 
@@ -313,6 +310,7 @@ h2 {
 .game-modal-content {
   padding: 20px;
   text-align: center;
+  font-size: 3rem;
 }
 
 .info-modal {
@@ -341,6 +339,10 @@ h2 {
 }
 
 @media screen and (max-width: 1024px) {
+  .game-modal-content {
+    font-size: 2.5rem;
+  }
+
   .info-modal {
     max-width: 400px;
   }
@@ -350,13 +352,19 @@ h2 {
   .game-modal {
     max-width: 300px;
   }
+
+  .game-modal-content {
+    font-size: 2rem;
+  }
 }
 
-@media screen and (max-width: 428px) {
+@media screen and (max-width: 540px) {
   .game-modal-content {
     font-size: 1.5rem;
   }
+}
 
+@media screen and (max-width: 428px) {
   .info-modal {
     max-width: 300px;
   }
@@ -385,9 +393,7 @@ h2 {
 /* Buttons */
 
 .button {
-  font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
-    sans-serif;
+  font-family: var(--font-body);
   padding: 10px 20px;
   font-size: 16px;
   cursor: pointer;
@@ -395,44 +401,39 @@ h2 {
   width: 100px;
   background-color: transparent;
   border-radius: 10px;
-  border: 2px solid rgb(56, 219, 56);
-  color: rgb(255, 251, 0);
+  border: 2px solid var(--color-green-border);
+  color: var(--color-yellow);
   font-weight: 600;
   position: relative;
   transition: all 0.3s;
 }
 
-.button:hover {
-  color: rgb(8, 73, 8);
-  background: rgb(255, 251, 0);
-  border: 2px solid rgb(255, 251, 0);
-  box-shadow: 0 0 10px rgb(255, 251, 0), 0 0 20px rgb(255, 251, 0);
+.button:hover,
+.button:focus-visible,
+.button.active {
+  color: var(--color-green-dark);
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+}
+
+.button:hover,
+.button:focus-visible {
+  box-shadow: 0 0 10px var(--color-yellow), 0 0 20px var(--color-yellow);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-yellow);
+  outline-offset: 3px;
 }
 
 .button.active {
-  color: rgb(8, 73, 8);
-  background: rgb(255, 251, 0);
-  border: 2px solid rgb(255, 251, 0);
   pointer-events: none;
-}
-
-.button--reset {
-  margin-bottom: 10px;
-  padding: 5px 8px;
-  width: 80px;
 }
 
 @media screen and (max-width: 768px) {
   .button {
     padding: 8px 16px;
-    font-size: 16px;
     margin: 0 8px;
-  }
-
-  .button--reset {
-    margin-bottom: 10px;
-    padding: 5px 8px;
-    width: 80px;
   }
 }
 
@@ -443,12 +444,14 @@ h2 {
     margin: 0 5px;
     width: 80px;
   }
+}
 
-  .button--reset {
-    margin-bottom: 10px;
-    padding: 5px 8px;
-    width: 80px;
-  }
+/* After the .button media queries so it wins at every width without being
+   restated inside each one. */
+.button--reset {
+  margin-bottom: 10px;
+  padding: 5px 8px;
+  width: 80px;
 }
 
 /* Game options */
@@ -499,16 +502,12 @@ footer {
   justify-content: center;
   font-size: 16px;
   text-align: center;
-  background-color: rgb(8, 73, 8);
+  background-color: var(--color-green-dark);
   padding: 20px;
 }
 
 footer > p {
   margin: 0 20px;
-}
-
-footer > .cube {
-  flex-shrink: 0;
 }
 
 .box > span:nth-of-type(1) {
@@ -552,7 +551,7 @@ footer > .cube {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(rgb(21, 21, 25), rgb(56, 219, 56));
+  background: linear-gradient(rgb(21, 21, 25), var(--color-green-border));
   transform-style: preserve-3d;
   transform: rotateY(calc(90deg * var(--i))) translateZ(16px);
   transition: 0.3s;
@@ -574,15 +573,17 @@ footer > .cube {
 }
 
 .cube .box:hover span,
-.cube .top:hover {
-  filter: drop-shadow(0 0 10px rgb(56, 219, 56))
-    drop-shadow(0 0 20px rgb(56, 219, 56));
+.cube .top:hover,
+.github-link:focus-visible .box span,
+.github-link:focus-visible .top {
+  filter: drop-shadow(0 0 10px var(--color-green-border))
+    drop-shadow(0 0 20px var(--color-green-border));
 }
 
 .top > .icon {
   position: absolute;
   font-size: 1.2em;
-  color: rgb(56, 219, 56);
+  color: var(--color-green-border);
 }
 
 @media screen and (max-width: 324px) {
