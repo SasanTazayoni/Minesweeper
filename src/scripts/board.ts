@@ -17,6 +17,11 @@ export interface Board {
   outcome: GameOutcome;
 }
 
+export interface RevealedCell {
+  index: number;
+  wave: number;
+}
+
 const SAFE_ZONE_MAX_CELLS = 9;
 
 export function createBoard(size: number, mineCount: number): Board {
@@ -91,35 +96,38 @@ export function reveal(
   board: Board,
   index: number,
   random: () => number = Math.random,
-): void {
+): RevealedCell[] {
   const target = board.cells[index];
   if (!target || board.outcome !== "playing" || target.status !== "hidden")
-    return;
+    return [];
 
   if (!board.minesPlaced) placeMines(board, index, random);
 
   if (target.isMine) {
     target.status = "revealed";
     board.outcome = "lost";
-    return;
+    return [];
   }
 
-  const pending = [index];
-  for (
-    let current = pending.pop();
-    current !== undefined;
-    current = pending.pop()
-  ) {
-    const cell = board.cells[current];
-    if (!cell || cell.status !== "hidden" || cell.isMine) continue;
+  const revealed: RevealedCell[] = [];
+  const queue: RevealedCell[] = [{ index, wave: 0 }];
+  for (let head = 0; head < queue.length; head++) {
+    const item = queue[head];
+    const cell = item && board.cells[item.index];
+    if (!item || !cell || cell.status !== "hidden" || cell.isMine) continue;
 
     cell.status = "revealed";
     board.hiddenSafeCells--;
-    if (cell.adjacentMines === 0)
-      pending.push(...neighbours(board.size, current));
+    revealed.push(item);
+    if (cell.adjacentMines === 0) {
+      for (const next of neighbours(board.size, item.index)) {
+        queue.push({ index: next, wave: item.wave + 1 });
+      }
+    }
   }
 
   if (board.hiddenSafeCells === 0) board.outcome = "won";
+  return revealed;
 }
 
 export function toggleFlag(board: Board, index: number): void {

@@ -6,6 +6,7 @@ import {
   type Board,
   type Cell,
   type GameOutcome,
+  type RevealedCell,
 } from "./board.ts";
 
 const BOARD_SIZES = ["small", "medium", "large"] as const;
@@ -41,6 +42,7 @@ const TILE_STATE_LABEL: Record<Exclude<TileStatus, "number">, string> = {
 const GAME_OVER_MODAL_DELAY_MS = 1500;
 const LONG_PRESS_MS = 450;
 const LONG_PRESS_MOVE_TOLERANCE_PX = 10;
+const REVEAL_WAVE_STEP_MS = 45;
 
 function isBoardSize(value: string | undefined): value is BoardSize {
   return BOARD_SIZES.some((size) => size === value);
@@ -208,6 +210,15 @@ function flagTile(index: number): void {
   render();
 }
 
+function animateReveal(cells: RevealedCell[]): void {
+  for (const { index, wave } of cells) {
+    const tile = tiles[index];
+    if (!tile) continue;
+    tile.style.animationDelay = `${wave * REVEAL_WAVE_STEP_MS}ms`;
+    tile.classList.add("tile--revealing");
+  }
+}
+
 function cancelGameOverModal(): void {
   if (gameOverModalTimer !== null) {
     clearTimeout(gameOverModalTimer);
@@ -244,9 +255,17 @@ boardElement.addEventListener("click", (e) => {
   if (index === null || board.outcome !== "playing") return;
   if (e.timeStamp < suppressClickUntil) return;
 
-  reveal(board, index);
+  const revealed = reveal(board, index);
   render();
+  animateReveal(revealed);
   if (board.outcome !== "playing") endGame(board.outcome);
+});
+
+boardElement.addEventListener("animationend", (e) => {
+  if (!(e.target instanceof HTMLElement)) return;
+  if (!e.target.classList.contains("tile--revealing")) return;
+  e.target.classList.remove("tile--revealing");
+  e.target.style.removeProperty("animation-delay");
 });
 
 boardElement.addEventListener("contextmenu", (e) => {

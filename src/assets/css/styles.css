@@ -224,6 +224,33 @@ h2 {
   outline-offset: 1px;
 }
 
+.tile--revealing {
+  animation: tile-reveal 180ms ease-out backwards;
+}
+
+@keyframes tile-reveal {
+  from {
+    background-color: color-mix(
+      in srgb,
+      var(--color-tile-hidden) var(--see-through),
+      transparent
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--color-green-border) var(--see-through),
+      transparent
+    );
+    color: transparent;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile--revealing {
+    animation: none;
+  }
+}
+
 .tile[data-status="hidden"] {
   background-color: color-mix(
     in srgb,
