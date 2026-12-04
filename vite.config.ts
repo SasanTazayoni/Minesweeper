@@ -5,8 +5,8 @@ import { defineConfig, type Plugin } from "vite";
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com",
-  "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com",
+  "style-src 'self' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data:",
   "manifest-src 'self'",
   "object-src 'none'",

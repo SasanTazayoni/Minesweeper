@@ -25,7 +25,7 @@ function calcMines(): number {
 let numberOfMines: number = calcMines();
 const boardElement = document.querySelector<HTMLDivElement>(".board")!;
 const minesLeft = document.querySelector<HTMLDivElement>(".subtext")!;
-const infoIcon = document.querySelector<HTMLSpanElement>("#infoIcon")!;
+const infoIcon = document.querySelector<HTMLButtonElement>("#infoIcon")!;
 const infoModal = document.querySelector<HTMLDivElement>("#infoModal")!;
 const gameModal = document.querySelector<HTMLDivElement>("#gameModal")!;
 const boardSizeSelector = document.querySelector<HTMLDivElement>(

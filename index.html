@@ -24,10 +24,11 @@
         content="Nuclear Sweeper game board in progress, with numbered tiles and flagged radioactive rooms, over a power station at sunset">
     <meta name="twitter:card" content="summary_large_image">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@400;700&display=swap">
     <link rel="stylesheet" href="/src/assets/css/styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
-        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -40,9 +41,13 @@
     <main class="background">
         <h1 class="title">
             Nuclear Sweeper
-            <span id="infoIcon" class="info-icon-container">
-                <i class="fa-solid fa-circle-info"></i>
-            </span>
+            <button type="button" id="infoIcon" class="info-icon-container" aria-label="How to play"
+                aria-haspopup="dialog" aria-controls="infoModal">
+                <svg class="icon" viewBox="2 2 20 20" aria-hidden="true" focusable="false">
+                    <path fill-rule="evenodd"
+                        d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Zm0 4a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Zm-1.25 4.5h2.5v7h-2.5Z" />
+                </svg>
+            </button>
         </h1>
         <div class="subtext"></div>
         <button class="button button--reset" data-reset>Reset</button>
@@ -97,10 +102,14 @@
     <footer>
         <p>&copy; Nuclear Sweeper 2024</p>
         <a href="https://github.com/SasanTazayoni/Minesweeper" target="_blank" rel="noopener" class="github-link"
-            aria-label="Github profile link">
+            aria-label="Nuclear Sweeper source code on GitHub (opens in a new tab)">
             <div class="cube">
                 <div class="top">
-                    <i class="fa-brands fa-github"></i>
+                    <!-- GitHub mark from Octicons (MIT licence) -->
+                    <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path
+                            d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" />
+                    </svg>
                 </div>
                 <div class="box">
                     <span></span>
